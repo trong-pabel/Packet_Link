@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-pick-pem"
+description = "Enables the pick_pem command without any pre-configured scope."
+commands.allow = ["pick_pem"]
+
+[[permission]]
+identifier = "deny-pick-pem"
+description = "Denies the pick_pem command without any pre-configured scope."
+commands.deny = ["pick_pem"]

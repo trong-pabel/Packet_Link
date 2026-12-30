@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-new-qr"
+description = "Enables the new_qr command without any pre-configured scope."
+commands.allow = ["new_qr"]
+
+[[permission]]
+identifier = "deny-new-qr"
+description = "Denies the new_qr command without any pre-configured scope."
+commands.deny = ["new_qr"]

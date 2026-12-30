@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-adapters"
+description = "Enables the adapters command without any pre-configured scope."
+commands.allow = ["adapters"]
+
+[[permission]]
+identifier = "deny-adapters"
+description = "Denies the adapters command without any pre-configured scope."
+commands.deny = ["adapters"]

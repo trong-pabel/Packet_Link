@@ -1,0 +1,32 @@
+html, body, #root { height: 100%; }
+body { user-select: none; font-size: 15px; }
+button, .btn { min-height: 38px; }
+.shell { height: 100%; display: grid; grid-template-columns: 210px minmax(0, 1fr); }
+nav { display: flex; flex-direction: column; gap: 0.25rem; padding: 1rem 0.75rem; background: var(--card); border-right: 1px solid var(--line); overflow: auto; }
+nav > button { justify-content: flex-start; border-color: transparent; background: none; }
+nav > button[aria-current] { background: var(--soft); }
+.brand { padding: 0 0.5rem 0.9rem; font-size: 1.1rem; }
+.badge { margin-left: auto; background: var(--brand); color: var(--brand-ink); border-radius: 99px; padding: 0 0.5rem; font-size: 0.8rem; }
+.foot { margin-top: auto; display: grid; gap: 0.4rem; padding: 1rem 0.25rem 0; }
+main { overflow: auto; padding: 1.25rem 1.5rem 2rem; display: grid; gap: 1rem; align-content: start; }
+main > * { max-width: 980px; width: 100%; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; align-items: start; }
+.mid { justify-items: center; text-align: center; }
+.qr { width: min(300px, 100%); aspect-ratio: 1; border-radius: 12px; }
+.focus { border: 2px solid var(--brand); }
+.big { min-height: 48px; }
+.choice { display: flex; gap: 0.7rem; padding: 0.6rem; border: 1px solid var(--line); border-radius: 10px; align-items: flex-start; }
+.choice:has(input:checked) { border-color: var(--brand); background: var(--soft); }
+.drop { display: grid; gap: 0.6rem; justify-items: center; text-align: center; padding: 1.4rem 1rem; border: 2px dashed var(--line); border-radius: 12px; }
+.scroll { max-height: 260px; overflow: auto; }
+.field { display: flex; gap: 0.6rem; align-items: center; min-height: 40px; }
+input[type='number'], select { min-height: 38px; padding: 0 0.6rem; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+input[type='number'] { width: 7rem; }
+input[type='checkbox'], input[type='radio'] { accent-color: var(--brand); width: 18px; height: 18px; flex: none; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 0.35rem 1rem; margin: 0; }
+dl.wide { grid-template-columns: auto 1fr auto 1fr; }
+dt { color: var(--dim); }
+dd { margin: 0; overflow-wrap: anywhere; }
+dialog { border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); max-width: 460px; }
+dialog[open] { display: grid; gap: 0.9rem; }
+dialog::backdrop { background: #0008; }

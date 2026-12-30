@@ -1,0 +1,8 @@
+node_modules/
+target/
+ui/dist/
+dist/
+test-results/
+*.pem
+*.key
+*.pfx
