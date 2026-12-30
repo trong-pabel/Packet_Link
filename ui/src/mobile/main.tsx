@@ -5,7 +5,7 @@ import { bytes, duration } from '../shared/format';
 import { errorText, type Lang, type T, translator } from '../shared/i18n';
 import type { FileView, Transfer } from '../shared/types';
 import { isFinal } from '../shared/types';
-import { Logo, PlainText, Status, useTheme } from '../shared/ui';
+import { Logo, PlainText, Status, ThemeButton, useTheme } from '../shared/ui';
 import { Link } from './link';
 import './mobile.css';
 
@@ -18,7 +18,15 @@ function App() {
   useSyncExternalStore(link.subscribe, link.snapshot);
   const [lang, setLang] = useState<Lang>(() => (sessionStorage.getItem('lang') === 'en' ? 'en' : 'vi'));
   const t = translator(lang);
-  useTheme('system');
+  const [choice, setChoice] = useState(() => localStorage.getItem('theme') ?? 'system');
+  const { theme, system } = useTheme(choice);
+  // Going back to what the phone itself uses means following the phone again.
+  const switchTheme = (next: 'light' | 'dark') => {
+    const saved = next === system ? 'system' : next;
+    setChoice(saved);
+    localStorage.setItem('theme', saved);
+  };
+  const themeButton = <ThemeButton theme={theme} t={t} onSwitch={switchTheme} />;
   useEffect(() => {
     document.documentElement.lang = lang;
     sessionStorage.setItem('lang', lang);
@@ -46,6 +54,7 @@ function App() {
     }[link.phase];
     return (
       <main className="center">
+        <div className="corner">{themeButton}</div>
         <Logo size={72} />
         <h1>{title}</h1>
         {link.phase === 'pairing' && link.code && <div className="code" data-testid="code">{link.code}</div>}
@@ -54,10 +63,10 @@ function App() {
       </main>
     );
   }
-  return <Connected t={t} lang={lang} other={other} />;
+  return <Connected t={t} lang={lang} other={other} themeButton={themeButton} />;
 }
 
-function Connected({ t, lang, other }: { t: T; lang: Lang; other: React.ReactNode }) {
+function Connected({ t, lang, other, themeButton }: { t: T; lang: Lang; other: React.ReactNode; themeButton: React.ReactNode }) {
   const v = link.view;
   const [files, setFiles] = useState<File[]>([]);
   const [writing, setWriting] = useState(false);
@@ -79,6 +88,7 @@ function Connected({ t, lang, other }: { t: T; lang: Lang; other: React.ReactNod
           <p className={link.online ? 'ok small' : 'dim small'} role="status">{link.online ? t('m_connected') : t('m_reconnecting')}</p>
         </div>
         <button className="danger" onClick={() => void link.disconnect()}>{t('disconnect')}</button>
+        {themeButton}
       </header>
       <main>
         <p className={quick ? 'warn' : 'dim'}>{t(quick ? 'sec_quick' : 'sec_https')}</p>

@@ -88,6 +88,36 @@ test('continues an upload after the page reloads', async ({ page, host }) => {
   expect((await host.last('to_pc')).files[0].done).toBe(data.length);
 });
 
+test('theme button: saved, follows the phone, and leaves a running upload alone', async ({ page, host }) => {
+  const root = page.locator('html');
+  const light = page.getByRole('button', { name: 'Chuyển sang giao diện sáng' });
+  const dark = page.getByRole('button', { name: 'Chuyển sang giao diện tối' });
+  await page.emulateMedia({ colorScheme: 'light' });
+  await pair(page, host);
+  await expect(root).toHaveAttribute('data-theme', 'light');
+  await dark.click();
+  await expect(root).toHaveAttribute('data-theme', 'dark');
+  await page.reload();
+  await expect(page.getByText('Đã kết nối với PC')).toBeVisible();
+  await expect(root).toHaveAttribute('data-theme', 'dark');
+
+  await light.click(); // same as the phone again, so it follows the phone
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(root).toHaveAttribute('data-theme', 'dark');
+
+  const data = randomBytes(100 * MB);
+  await page.getByTestId('files').setInputFiles(make('đổi màu.bin', data));
+  await page.getByTestId('review').getByRole('button', { name: /^Gửi/ }).click();
+  await host.acceptNext();
+  await expect.poll(async () => (await host.last('to_pc')).files[0].done, { intervals: [50] }).toBeGreaterThan(0);
+  await light.click();
+  await expect(root).toHaveAttribute('data-theme', 'light');
+  expect((await host.last('to_pc')).state).toBe('active');
+  await dark.click();
+  await expect.poll(async () => (await host.last('to_pc')).state, { timeout: 40_000 }).toBe('done');
+  expect((await host.last('to_pc')).files[0].sha256).toBe(sha(data));
+});
+
 test('declining, cancelling and a refused pairing', async ({ page, host, context }) => {
   await pair(page, host);
   await host.cmd('send', { paths: [make('không cần.txt', Buffer.from('1'))], zip: false });

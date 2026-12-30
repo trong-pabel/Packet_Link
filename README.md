@@ -4,7 +4,7 @@ Truyền file, ảnh, video và văn bản **hai chiều** giữa PC Windows và
 
 *Two-way file and text transfer between a Windows PC and an iPhone over the local network. No iPhone app, no account, no cloud. The app is available in Vietnamese and English.*
 
-> **Trạng thái: 0.1.0, bản thử nghiệm.** Test tự động đã qua trên loopback. Chưa có kết quả thử trên iPhone và mạng LAN thật. Bản build chưa ký số. Chưa nên dùng cho dữ liệu nhạy cảm.
+> **Trạng thái: 0.2.0, bản thử nghiệm.** Test tự động đã qua trên loopback. Chưa có kết quả thử trên iPhone và mạng LAN thật. Bản build chưa ký số. Chưa nên dùng cho dữ liệu nhạy cảm.
 
 ## Tính năng
 
