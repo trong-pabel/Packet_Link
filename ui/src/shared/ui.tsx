@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useLayoutEffect, useState, useSyncExternalStore } from 'react';
 import { bytes, duration, eta, moved } from './format';
 import { errorText, type T } from './i18n';
 import type { Transfer } from './types';
@@ -13,9 +13,40 @@ export function Logo({ size = 32 }: { size?: number }) {
   );
 }
 
+const systemDark = matchMedia('(prefers-color-scheme: dark)');
+const watchSystem = (changed: () => void) => {
+  systemDark.addEventListener('change', changed);
+  return () => systemDark.removeEventListener('change', changed);
+};
+
 export function useTheme(choice: string) {
-  const dark = choice === 'dark' || (choice !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
-  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  const system = useSyncExternalStore(watchSystem, () => systemDark.matches);
+  const dark = choice === 'dark' || (choice !== 'light' && system);
+  const theme = dark ? 'dark' : 'light';
+  useLayoutEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
+  return { theme, system: system ? 'dark' : 'light' } as const;
+}
+
+export function ThemeButton({ theme, t, busy, onSwitch }: { theme: 'light' | 'dark'; t: T; busy?: boolean; onSwitch: (next: 'light' | 'dark') => void }) {
+  const next = theme === 'dark' ? 'light' : 'dark';
+  const label = t(`switch_to_${next}`);
+  return (
+    <button type="button" className="theme-toggle" aria-label={label} title={label} aria-disabled={busy || undefined} onClick={() => onSwitch(next)}>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        {next === 'light' ? (
+          <>
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4" />
+          </>
+        ) : (
+          <path d="M20.9 13.4A9 9 0 0 1 10.6 3.1a9 9 0 1 0 10.3 10.3Z" />
+        )}
+      </svg>
+    </button>
+  );
 }
 
 /** Received text is only ever a text node. */

@@ -33,6 +33,7 @@ async function open(page: Page, view: object, settings: object = {}) {
         if (cmd === 'adapters') return { ok: [{ id: '1-c0a8010a', name: 'Wi-Fi', kind: 'wifi', ip: '192.168.1.10', prefix: 24 }], refused: [{ name: 'vEthernet', why: 'adapter_virtual' }] };
         if (cmd === 'start' && args.port === 8686) throw 'port_busy';
         if (cmd === 'suggest') return 8687;
+        if (cmd === 'set_settings') Object.assign(s, args.settings);
         if (cmd === 'info') return { receive_dir: 'D:\\Nhận', autostart: false, send_to: false, version: '0.1.0', settings: { lang: 'vi', theme: 'light', port: 8686, receive_dir: null, bandwidth_mb: 0, chunk_mib: 4, quick_download_max_mib: 512, history: false, debug: false, on_close: 'ask', cert_path: null, key_path: null, ...s } };
         return undefined;
       },
@@ -42,6 +43,35 @@ async function open(page: Page, view: object, settings: object = {}) {
 }
 const calls = (page: Page) => page.evaluate(() => (window as any).calls as [string, any][]);
 const shot = (page: Page, n: string) => page.screenshot({ path: `test-results/shots/desktop-${n}.png` });
+
+test('top-right theme button switches from system dark and saves both choices', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await open(page, base, { lang: 'en', theme: 'system' });
+  const root = page.locator('html');
+  const header = page.getByRole('banner');
+  const light = header.getByRole('button', { name: 'Switch to light mode' });
+  const dark = header.getByRole('button', { name: 'Switch to dark mode' });
+  await expect(root).toHaveAttribute('data-theme', 'dark');
+
+  await page.getByRole('navigation').getByRole('button', { name: 'Settings' }).click();
+  const theme = page.getByRole('combobox', { name: 'Theme', exact: true });
+  await expect(theme).toHaveValue('system');
+  await light.focus();
+  await light.press('Enter');
+  await expect(root).toHaveAttribute('data-theme', 'light');
+  await expect(theme).toHaveValue('light');
+  await expect(dark).toBeFocused();
+
+  await dark.click();
+  await expect(root).toHaveAttribute('data-theme', 'dark');
+  await expect(theme).toHaveValue('dark');
+  expect((await calls(page)).filter(([cmd]) => cmd === 'set_settings').map(([, args]) => args.settings.theme))
+    .toEqual(['light', 'dark']);
+
+  await theme.selectOption('system');
+  await page.emulateMedia({ colorScheme: 'light' }); // Windows changes while the window is open
+  await expect(root).toHaveAttribute('data-theme', 'light');
+});
 
 test('start screen: LAN adapter, refused adapters, busy port', async ({ page }) => {
   await open(page, base);
@@ -61,7 +91,14 @@ test('QR, countdown and approval', async ({ page }) => {
   await open(page, { ...base, share: { ...share, pairing: { step: 'qr', qr, left: 90 } } });
   await expect(page.getByRole('img', { name: 'Quét bằng Camera của iPhone' })).toBeVisible();
   await expect(page.getByRole('timer')).toContainText('1:2');
-  await shot(page, 'qr');
+  for (const [theme, button] of [['light', 'Chuyển sang giao diện tối'], ['dark', 'Chuyển sang giao diện sáng']] as const) {
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+    // Black on white with a four-module margin, whatever the theme.
+    expect(await page.locator('svg.qr').evaluate((q) => [q.getAttribute('viewBox'), ...[...q.children].map((e) => getComputedStyle(e).fill)]))
+      .toEqual(['-4 -4 53 53', 'rgb(255, 255, 255)', 'rgb(0, 0, 0)']);
+    await shot(page, `qr-${theme}`);
+    await page.getByRole('button', { name: button }).click();
+  }
 });
 
 test('pairing request shows the code', async ({ page }) => {
@@ -94,4 +131,39 @@ test('every page renders in both languages without overflow', async ({ page }) =
     }
     await shot(page, `settings-${lang}`);
   }
+});
+
+test('light theme is readable and dark theme keeps its colors', async ({ page }) => {
+  const look = () => page.evaluate(() => {
+    const probe = document.body.appendChild(document.createElement('i'));
+    const color = (name: string) => {
+      probe.style.color = `var(--${name})`;
+      return getComputedStyle(probe).color;
+    };
+    const lum = (name: string) => {
+      const [r, g, b] = color(name).match(/\d+/g)!.map((c) => Number(c) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+    };
+    const ratio = (a: string, b: string) => {
+      const [x, y] = [lum(a), lum(b)];
+      return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+    };
+    const text = [['ink', 'bg'], ['ink', 'card'], ['ink', 'soft'], ['dim', 'bg'], ['dim', 'card'], ['dim', 'soft'], ['brand', 'soft'], ['brand-ink', 'brand'], ['ok', 'card'], ['warn', 'warn-bg'], ['bad', 'bad-bg'], ['bad', 'card']] as const;
+    return {
+      bg: color('bg'), brand: color('brand'), shadow: getComputedStyle(document.querySelector('.card')!).boxShadow,
+      low: text.filter(([a, b]) => ratio(a, b) < 4.5), field: ratio('field-line', 'card'),
+      input: getComputedStyle(document.querySelector('input[type=number]')!).borderTopColor,
+    };
+  });
+  await open(page, base, { theme: 'light' });
+  await expect(page.locator('.card').first()).toBeVisible();
+  const light = await look();
+  expect(light).toMatchObject({ bg: 'rgb(245, 246, 248)', brand: 'rgb(29, 95, 214)', input: 'rgb(135, 145, 161)', low: [] });
+  expect(light.shadow).not.toBe('none');
+  expect(light.field).toBeGreaterThanOrEqual(3);
+
+  await page.unrouteAll();
+  await open(page, base, { theme: 'dark' });
+  await expect(page.locator('.card').first()).toBeVisible();
+  expect(await look()).toMatchObject({ bg: 'rgb(19, 18, 34)', brand: 'rgb(141, 130, 255)', input: 'rgb(53, 50, 90)', shadow: 'none' });
 });

@@ -1,13 +1,15 @@
 :root {
   color-scheme: light;
-  --bg: #f4f4fa;
+  --bg: #f5f6f8;
   --card: #ffffff;
-  --line: #dcdcec;
-  --ink: #1b1a33;
-  --dim: #5c5a78;
-  --brand: #4c3fd6;
+  --line: #d9dee6;
+  --field-line: #8791a1; /* 3:1 on white, so inputs stay visible */
+  --shadow: 0 1px 2px #1a22300f, 0 4px 14px #1a22300f;
+  --ink: #1a2230;
+  --dim: #566072;
+  --brand: #1d5fd6;
   --brand-ink: #ffffff;
-  --soft: #eae8fd;
+  --soft: #e8f0fe;
   --ok: #14734a;
   --warn-bg: #fff3d6;
   --warn: #6f4a00;
@@ -22,6 +24,8 @@
   --bg: #131222;
   --card: #1e1c33;
   --line: #35325a;
+  --field-line: var(--line);
+  --shadow: none;
   --ink: #eeedfa;
   --dim: #aba8cc;
   --brand: #8d82ff;
@@ -49,7 +53,7 @@ button:disabled { opacity: 0.5; cursor: default; }
 .primary { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
 .danger { color: var(--bad); }
 :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
-.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 1rem; display: grid; gap: 0.75rem; align-content: start; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); padding: 1rem; display: grid; gap: 0.75rem; align-content: start; }
 .row { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
 .spread { justify-content: space-between; }
 .grow { flex: 1; min-width: 0; }
@@ -60,7 +64,10 @@ button:disabled { opacity: 0.5; cursor: default; }
 .ok { color: var(--ok); }
 .code { font: 700 2.4rem/1.2 ui-monospace, Consolas, monospace; letter-spacing: 0.18em; text-align: center; }
 .plain { white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 0.7rem; margin: 0; max-height: 40vh; overflow: auto; font-family: inherit; }
-textarea { width: 100%; min-height: 8rem; padding: 0.7rem; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); resize: vertical; }
+textarea { width: 100%; min-height: 8rem; padding: 0.7rem; border-radius: 10px; border: 1px solid var(--field-line); background: var(--bg); resize: vertical; }
+:root[data-theme='light'] textarea::placeholder { color: var(--dim); }
+.theme-toggle { width: 44px; padding: 0; flex: none; }
+.theme-toggle[aria-disabled='true'] { cursor: wait; }
 progress { width: 100%; height: 8px; accent-color: var(--brand); }
 .list { display: grid; gap: 0.5rem; list-style: none; margin: 0; padding: 0; }
 .list > li { border-top: 1px solid var(--line); padding-top: 0.5rem; }

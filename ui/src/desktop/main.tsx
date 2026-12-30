@@ -6,7 +6,7 @@ import { bytes, duration } from '../shared/format';
 import { errorText, type Key, type Lang, type T, translator } from '../shared/i18n';
 import type { Mode, Transfer } from '../shared/types';
 import { isFinal } from '../shared/types';
-import { Logo, PlainText, Status, useTheme } from '../shared/ui';
+import { Logo, PlainText, Status, ThemeButton, useTheme } from '../shared/ui';
 import { type Adapters, call, type HistoryItem, type Info, type Settings, type View } from './api';
 import './desktop.css';
 
@@ -46,6 +46,7 @@ function App() {
   const [error, setError] = useState('');
   const [hiddenNotice, setHiddenNotice] = useState(0);
   const [closing, setClosing] = useState(false);
+  const [themeSaving, setThemeSaving] = useState(false);
   const reload = useCallback(async () => setInfo(await call<Info>('info')), []);
   const run = useCallback(async (cmd: string, args?: Record<string, unknown> | Uint8Array) => {
     setError('');
@@ -76,7 +77,7 @@ function App() {
     addEventListener('paste', paste);
     return () => removeEventListener('paste', paste);
   }, [run]);
-  useTheme(info?.settings.theme ?? 'system');
+  const { theme } = useTheme(info?.settings.theme ?? 'system');
   const lang = info?.settings.lang ?? 'vi';
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -84,6 +85,15 @@ function App() {
   if (!v || !info) return null;
 
   const t = translator(lang);
+  const switchTheme = async (next: Settings['theme']) => {
+    if (themeSaving) return;
+    setThemeSaving(true);
+    try {
+      if (await run('set_settings', { settings: { ...info.settings, theme: next } })) await reload();
+    } finally {
+      setThemeSaving(false);
+    }
+  };
   const c: Ctx = { v, info, t, lang, run, reload, go: setPage };
   const offers = v.transfers.filter((x) => x.dir === 'to_pc' && x.state === 'offered');
   const running = v.transfers.filter((x) => !isFinal(x.state)).length;
@@ -106,6 +116,9 @@ function App() {
           {s && <button onClick={() => void run('stop')}>{t('stop')}</button>}
         </div>
       </nav>
+      <header className="topbar">
+        <ThemeButton theme={theme} t={t} busy={themeSaving} onSwitch={(next) => void switchTheme(next)} />
+      </header>
       <main>
         {s && <p className={s.mode === 'quick' ? 'warn' : 'dim'} data-testid="security">{t(`sec_${s.mode}`)}</p>}
         {error && <div className="bad row spread" role="alert"><span className="grow">{errorText(t, error)}</span><button onClick={() => setError('')}>{t('close')}</button></div>}

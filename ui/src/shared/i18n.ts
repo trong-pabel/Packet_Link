@@ -42,6 +42,8 @@ const vi = {
   theme_system: 'Theo hệ thống',
   theme_light: 'Sáng',
   theme_dark: 'Tối',
+  switch_to_light: 'Chuyển sang giao diện sáng',
+  switch_to_dark: 'Chuyển sang giao diện tối',
 
   // phone
   m_scan_title: 'Quét mã QR trên PC',
@@ -267,6 +269,8 @@ const en: Record<Key, string> = {
   theme_system: 'System',
   theme_light: 'Light',
   theme_dark: 'Dark',
+  switch_to_light: 'Switch to light mode',
+  switch_to_dark: 'Switch to dark mode',
 
   m_scan_title: 'Scan the QR code on the PC',
   m_scan: 'Open Packet Link on the PC, press Start sharing, then scan the code with the iPhone Camera.',
